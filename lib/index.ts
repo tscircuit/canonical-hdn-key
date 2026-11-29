@@ -423,6 +423,9 @@ export class KeyComputer {
     const binsPerSide = this.binsPerSide;
     const ratioBucketsPerOctave = this.ratioBucketsPerOctave;
     const aspect = aspectCode(problem.width, problem.height, ratioBucketsPerOctave);
+    const isNonSquare =
+      ratioBucketsPerOctave > 0 ? aspect !== 0 : problem.width !== problem.height;
+    const requiredParity = problem.width < problem.height ? 1 : 0;
 
     if (binsPerSide > 0) {
       const quant1 = this.scratchQuant1;
@@ -436,6 +439,7 @@ export class KeyComputer {
       let hasBest = false;
       for (let mirror = 0; mirror < 2; mirror += 1) {
         for (let rotation = 0; rotation < 4; rotation += 1) {
+          if (isNonSquare && ((mirror + rotation) & 1) !== requiredParity) continue;
           const shift = rotation * binsPerSide;
           for (let pair = 0; pair < pairCount; pair += 1) {
             let a = quant1[pair];
@@ -485,6 +489,7 @@ export class KeyComputer {
       let hasBest = false;
       for (let mirror = 0; mirror < 2; mirror += 1) {
         for (let rotation = 0; rotation < 4; rotation += 1) {
+          if (isNonSquare && ((mirror + rotation) & 1) !== requiredParity) continue;
           const shift = rotation;
           for (let pair = 0; pair < pairCount; pair += 1) {
             const a = transformBoundary(problem.t1[pair], mirror === 1, shift);
